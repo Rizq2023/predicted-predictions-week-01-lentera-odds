@@ -248,10 +248,15 @@ async function main() {
       const cut = entry != null && mark > 0 && entry.ask - mark >= CUT_DROP;
       if (!lock && !cut) continue;
       console.log(`${lock ? 'lock' : 'cut'} ${pos.symbol} mark=${mark} entry=${entry?.ask ?? '?'}`);
-      await placeOrder(state, {
-        symbol: pos.symbol, asset_class: 'prediction', side: 'sell',
-        type: 'market', qty: String(pos.qty), time_in_force: 'gtc',
-      });
+      try {
+        await placeOrder(state, {
+          symbol: pos.symbol, asset_class: 'prediction', side: 'sell',
+          type: 'market', qty: String(pos.qty), time_in_force: 'gtc',
+        });
+      } catch (err) {
+        console.log(`exit refused ${pos.symbol}: ${err.message.slice(0, 160)}`);
+        continue;
+      }
       delete state.entries[pos.symbol];
       saveState(state);
     }
@@ -278,10 +283,18 @@ async function main() {
     if (mode === 'dry-run') {
       console.log(`plan buy ${c.symbol} $${notional} (${c.side} @~${c.ask.toFixed(3)})`);
     } else {
-      await placeOrder(state, {
-        symbol: c.symbol, asset_class: 'prediction', side: 'buy',
-        type: 'market', notional, time_in_force: 'gtc',
-      });
+      try {
+        await placeOrder(state, {
+          symbol: c.symbol, asset_class: 'prediction', side: 'buy',
+          type: 'market', notional, time_in_force: 'gtc',
+        });
+      } catch (err) {
+        // A refused order (close-only venue list, proposed outcome) is
+        // not a fill and must not stop the basket: skip this name and
+        // let the caps spend the slot on the next candidate.
+        console.log(`skip ${c.symbol}: ${err.message.slice(0, 160)}`);
+        continue;
+      }
       state.entries[c.symbol] = {
         slug: c.slug, side: c.side, ask: c.ask, cluster: c.cluster,
         ends_at: c.endsAt, at: new Date().toISOString(),
