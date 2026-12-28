@@ -8,7 +8,7 @@ Lentera Odds Desk: a diversified favourite-carry basket for the live
 prediction-market race on predicted.gg. The race is scored by MPPM at
 gamma=10 over eight UTC day splits, which punishes one ruined split far
 more than it rewards a lucky longshot, so this bot does the repeatable
-thing instead: it buys the favourite side (ask 0.88–0.985) of contracts
+thing instead: it buys the favourite side (ask 0.88–0.99) of contracts
 that end inside the race window, 3% of equity per name, at most 9% in any
 correlated cluster (Cuba headlines, the Bitcoin range, Iran ceasefires,
 the AI-model race), 36% total exposure, and at least 64% cash. A 0.97

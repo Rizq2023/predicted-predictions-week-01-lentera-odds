@@ -10,8 +10,8 @@
 // harvests that carry while making sure no single tail, and no correlated
 // cluster of tails, can kill a split:
 //
-//   * favourite ask between 0.88 and 0.985 (below 0.88 the tail is too
-//     fat for gamma=10; above 0.985 the yield is thinner than the spread)
+//   * favourite ask between 0.88 and 0.99 (below 0.88 the tail is too
+//     fat for gamma=10; above 0.99 the yield is thinner than the spread)
 //   * contract ends at or before the race deadline, spread at most 0.02
 //   * 3.0% of equity per name, 9% per correlated cluster (Cuba headlines,
 //     the Bitcoin range, Iran ceasefires, the AI-model race), 36% total
@@ -44,7 +44,7 @@ import { resolve } from 'node:path';
 
 const DEADLINE = '2027-01-02T23:47:00Z';
 const ASK_MIN = 0.88;
-const ASK_MAX = 0.985;
+const ASK_MAX = 0.99;
 const SPREAD_MAX = 0.02;
 const PER_NAME = 0.03;
 const CLUSTER_CAP = 0.09;
