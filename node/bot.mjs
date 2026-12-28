@@ -85,7 +85,7 @@ async function api(path, init = {}) {
     try {
       const res = await fetch(`${baseUrl}${path}`, {
         ...init,
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout((init.method ?? 'GET') === 'GET' ? 15000 : 60000),
         headers: {
           accept: 'application/json',
           'content-type': 'application/json',
@@ -180,6 +180,9 @@ async function scanCandidates() {
 async function placeOrder(state, request) {
   state.seq += 1;
   const clientOrderId = `mf1.${commit8}.${state.seq}`;
+  // Persist the counter before sending: if the response is lost, the
+  // next run must not reuse this client_order_id for a different order.
+  saveState(state);
   const accepted = await api('/v1/orders', {
     method: 'POST',
     body: JSON.stringify({ client_order_id: clientOrderId, ...request }),
